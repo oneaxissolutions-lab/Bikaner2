@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import Sidebar from "./Sidebar";
 import Dashboard from "./Dashboard";
 
+// 🔥 LIVE BACKEND URL
+const API = "https://bikaner2.onrender.com";
+
 function AdminPanel() {
   const [active, setActive] = useState("dashboard");
   const [orders, setOrders] = useState([]);
@@ -14,7 +17,7 @@ function AdminPanel() {
   // ✅ FETCH ORDERS
   const fetchOrders = async () => {
     try {
-      let url = "http://localhost:5000/orders";
+      let url = `${API}/orders`;
 
       if (system !== "all") {
         url += `?system=${system}`;
@@ -22,7 +25,6 @@ function AdminPanel() {
 
       const res = await fetch(url);
       const data = await res.json();
-
       setOrders(data);
     } catch (err) {
       console.log(err);
@@ -31,7 +33,7 @@ function AdminPanel() {
 
   // ✅ DELETE ORDER
   const deleteOrder = async (id) => {
-    await fetch(`http://localhost:5000/orders/${id}`, {
+    await fetch(`${API}/orders/${id}`, {
       method: "DELETE",
     });
     fetchOrders();
@@ -42,7 +44,7 @@ function AdminPanel() {
     const newTotal = prompt("Enter new total", order.total);
     if (!newTotal) return;
 
-    await fetch(`http://localhost:5000/orders/${order._id}`, {
+    await fetch(`${API}/orders/${order._id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -54,10 +56,10 @@ function AdminPanel() {
     fetchOrders();
   };
 
-  // ✅ 🔥 UPDATE QTY (+ / -)
+  // ✅ UPDATE QTY
   const updateQty = async (order, item, change) => {
     const updatedItems = order.items.map(i => {
-      if (i.id === item.id) {
+      if (i.name === item.name) {  // 🔥 FIX (id ki jagah name)
         const newQty = i.qty + change;
         return { ...i, qty: newQty < 1 ? 1 : newQty };
       }
@@ -69,7 +71,7 @@ function AdminPanel() {
       0
     );
 
-    await fetch(`http://localhost:5000/orders/${order._id}`, {
+    await fetch(`${API}/orders/${order._id}`, {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -127,7 +129,6 @@ function AdminPanel() {
                     <span>{i.name}</span>
 
                     <div className="flex items-center gap-2">
-                      {/* ➖ */}
                       <button
                         onClick={() => updateQty(o, i, -1)}
                         className="bg-gray-300 px-2 rounded"
@@ -137,7 +138,6 @@ function AdminPanel() {
 
                       <span>{i.qty}</span>
 
-                      {/* ➕ */}
                       <button
                         onClick={() => updateQty(o, i, 1)}
                         className="bg-gray-300 px-2 rounded"
@@ -176,7 +176,6 @@ function AdminPanel() {
 
               </div>
             ))}
-
           </div>
         )}
 

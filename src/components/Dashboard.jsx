@@ -9,6 +9,9 @@ import {
   Cell,
 } from "recharts";
 
+// 🔥 LIVE API
+const API = "https://bikaner2.onrender.com";
+
 const Dashboard = ({ system = "all" }) => {
   const [salesData, setSalesData] = useState([]);
   const [orders, setOrders] = useState([]);
@@ -21,14 +24,14 @@ const Dashboard = ({ system = "all" }) => {
   const fetchData = async () => {
     try {
       const [orderRes, prodRes] = await Promise.all([
-        fetch("http://localhost:5000/orders"), // ✅ FIXED
-        fetch("http://localhost:5000/products"),
+        fetch(`${API}/orders`),
+        fetch(`${API}/api/products`) // ✅ FIXED
       ]);
 
       const ordersData = await orderRes.json();
       const prods = await prodRes.json();
 
-      // ✅ SYSTEM FILTER FIX
+      // ✅ SYSTEM FILTER
       const filtered =
         system === "all"
           ? ordersData
@@ -37,12 +40,12 @@ const Dashboard = ({ system = "all" }) => {
       setOrders(filtered);
       setProducts(prods);
 
-      // ✅ MONTHLY DATA FIX
+      // ✅ MONTHLY DATA
       const months = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
       const monthly = months.map((m, index) => {
         const total = filtered
-          .filter((o) => new Date(o.date).getMonth() === index) // ✅ FIXED
+          .filter((o) => new Date(o.date).getMonth() === index)
           .reduce((s, o) => s + o.total, 0);
 
         return { name: m, value: total };

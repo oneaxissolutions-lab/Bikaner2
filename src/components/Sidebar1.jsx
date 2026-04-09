@@ -16,7 +16,7 @@ function Sidebar1({ active, setActive, menu, onLogout }) {
 
       {/* LOGO */}
       <div className="text-xl font-bold mb-6 px-2">
-        🍬 POS
+        Bikaner
       </div>
 
       {/* MENU */}

@@ -31,7 +31,7 @@ function Sidebar({ active, setActive }) {
 
       {/* LOGO */}
       <div className="text-xl font-bold mb-6 px-2">
-        🍬 POS
+        🍬 Bikaner
       </div>
 
       {/* MENU */}

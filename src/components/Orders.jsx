@@ -1,13 +1,41 @@
 import { useEffect, useState } from "react";
 
+// 🔥 LIVE API
+const API = "https://bikaner2.onrender.com";
+
 function Orders({ goBack }) {
   const [orders, setOrders] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/reports/daily")
-      .then(res => res.json())
-      .then(setOrders);
+    fetchData();
   }, []);
+
+  const fetchData = async () => {
+    const res = await fetch(`${API}/orders`);
+    const data = await res.json();
+
+    // ✅ GROUP BY DATE
+    const grouped = {};
+
+    data.forEach((o) => {
+      const day = new Date(o.date).toLocaleDateString();
+
+      if (!grouped[day]) {
+        grouped[day] = {
+          day,
+          total_orders: 0,
+          total_revenue: 0,
+          total_gst: 0,
+        };
+      }
+
+      grouped[day].total_orders += 1;
+      grouped[day].total_revenue += o.total;
+      grouped[day].total_gst += o.total * 0.05;
+    });
+
+    setOrders(Object.values(grouped));
+  };
 
   return (
     <div className="p-6 bg-gray-100 min-h-screen">
@@ -19,7 +47,7 @@ function Orders({ goBack }) {
         ← Back
       </button>
 
-      <h1 className="text-2xl font-bold mb-4">Orders</h1>
+      <h1 className="text-2xl font-bold mb-4">Orders Report</h1>
 
       <div className="bg-white rounded-2xl shadow p-4">
         <table className="w-full">
@@ -43,6 +71,10 @@ function Orders({ goBack }) {
             ))}
           </tbody>
         </table>
+
+        {orders.length === 0 && (
+          <p className="text-gray-400 mt-3">No Data Found</p>
+        )}
       </div>
 
     </div>

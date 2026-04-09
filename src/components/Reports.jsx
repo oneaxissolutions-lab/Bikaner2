@@ -1,13 +1,41 @@
 import { useEffect, useState } from "react";
 
+// 🔥 LIVE API
+const API = "https://bikaner2.onrender.com";
+
 function Reports() {
   const [reports, setReports] = useState([]);
 
   useEffect(() => {
-    fetch("http://localhost:5000/reports/daily")
-      .then(res => res.json())
-      .then(data => setReports(data));
+    fetchData();
   }, []);
+
+  const fetchData = async () => {
+    const res = await fetch(`${API}/orders`);
+    const data = await res.json();
+
+    // ✅ GROUP BY DATE
+    const grouped = {};
+
+    data.forEach((o) => {
+      const day = new Date(o.date).toLocaleDateString();
+
+      if (!grouped[day]) {
+        grouped[day] = {
+          day,
+          total_orders: 0,
+          total_revenue: 0,
+          total_gst: 0,
+        };
+      }
+
+      grouped[day].total_orders += 1;
+      grouped[day].total_revenue += o.total;
+      grouped[day].total_gst += o.total * 0.05;
+    });
+
+    setReports(Object.values(grouped));
+  };
 
   return (
     <div style={{ padding: "20px" }}>
@@ -34,6 +62,8 @@ function Reports() {
           ))}
         </tbody>
       </table>
+
+      {reports.length === 0 && <p>No Data Found</p>}
     </div>
   );
 }
