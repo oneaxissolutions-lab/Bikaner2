@@ -1,6 +1,6 @@
 import { LogOut } from "lucide-react";
 
-function CashierSidebar({ active, setActive, menu, onLogout }) {
+function Sidebar1({ active, setActive, menu, onLogout }) {
 
   // ✅ DEFAULT MENU (error fix)
   const defaultMenu = [
@@ -68,4 +68,4 @@ function CashierSidebar({ active, setActive, menu, onLogout }) {
   );
 }
 
-export default CashierSidebar;
+export default Sidebar1;

@@ -1,4 +1,4 @@
-function CartPanel({ cart, setCart }) {
+function Cart({ cart, setCart }) {
 
   const updateQty = (id, change) => {
     setCart(cart.map(i =>
@@ -62,4 +62,4 @@ function CartPanel({ cart, setCart }) {
   );
 }
 
-export default CartPanel;
+export default Cart;
