@@ -95,22 +95,32 @@ app.post("/api/products", upload.single("image"), async (req, res) => {
 app.get("/api/products", async (req, res) => {
   try {
     const { system } = req.query;
+    let products;
 
-    let filter = { deleted: false };
-
-    if (system && system !== "all") {
-      filter.system = system;
+    // ✅ ALL → only common products
+    if (!system || system === "all") {
+      products = await Product.find({
+        deleted: false,
+        system: "common"
+      });
+    } 
+    // ✅ specific system → system + common
+    else {
+      products = await Product.find({
+        deleted: false,
+        $or: [
+          { system: system },
+          { system: "common" }
+        ]
+      });
     }
-
-    const products = await Product.find(filter);
 
     res.json(products);
   } catch (err) {
+    console.log(err);
     res.status(500).json({ msg: "Fetch error" });
   }
 });
-
-
 // 🔥 DELETE PRODUCT (SOFT DELETE)
 app.delete("/api/products/:id", async (req, res) => {
   await Product.findByIdAndUpdate(req.params.id, { deleted: true });

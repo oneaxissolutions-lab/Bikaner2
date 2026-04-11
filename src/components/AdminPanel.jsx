@@ -39,43 +39,25 @@ function AdminPanel() {
   // ✅ FIXED PRODUCTS (ALL SYSTEM SUPPORT)
   const fetchProducts = async () => {
   try {
+    console.log("SYSTEM:", system); // debug
+
     const url =
       system === "all"
         ? `${API}/api/products`
         : `${API}/api/products?system=${system}`;
 
     const res = await fetch(url);
-    let data = await res.json();
+    const data = await res.json();
+
+    setProducts(data || []);
+  } catch (err) {
+    console.log(err);
+    setProducts([]);
+  }
+};
 
     // 🔥 FIX: agar empty aaye toh all products load karo
-  const fetchProducts = async () => {
-  try {
-    const url =
-      system === "all"
-        ? `${API}/api/products`
-        : `${API}/api/products?system=${system}`;
-
-    const res = await fetch(url);
-    const data = await res.json();
-
-    setProducts(data || []);
-  } catch (err) {
-    console.log(err);
-    setProducts([]);
-  }
-};
-
-    setProducts(data || []);
-  } catch (err) {
-    console.log(err);
-    setProducts([]);
-  }
-};
-  const fetchOrders = async () => {
-    const res = await fetch(`${API}/orders`);
-    const data = await res.json();
-    setOrders(data || []);
-  };
+ 
 
   //////////////////////////////////////
   const addProduct = async () => {
