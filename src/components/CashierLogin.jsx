@@ -22,64 +22,117 @@ export default function CashierLogin({ onLogin }) {
   };
 
   return (
-    <div className="flex items-center justify-center h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
-      <div className="relative">
+    <div className="flex items-center justify-center min-h-screen px-4 sm:px-6 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900">
+
+      <div className="relative w-full max-w-sm sm:max-w-md">
+        
         {/* Glow */}
         <div className="absolute -inset-1 bg-gradient-to-r from-amber-500 to-orange-500 rounded-3xl blur opacity-30"></div>
 
-        <div className="relative bg-slate-900 border border-slate-700 p-10 rounded-3xl shadow-2xl w-96">
-          <div className="text-center mb-8">
-            <div className="text-5xl mb-3">🍬</div>
-            <h1 className="text-3xl font-black text-white tracking-tight">Sweet POS</h1>
-            <p className="text-slate-400 text-sm mt-1">Cashier Login</p>
+        {/* CARD */}
+        <div className="relative bg-slate-900 border border-slate-700 p-6 sm:p-8 rounded-3xl shadow-2xl w-full animate-fadeIn">
+
+          {/* HEADER */}
+          <div className="text-center mb-6 sm:mb-8">
+            <div className="text-4xl sm:text-5xl mb-2 sm:mb-3">🍬</div>
+            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+              Sweet POS
+            </h1>
+            <p className="text-slate-400 text-xs sm:text-sm mt-1">
+              Cashier Login
+            </p>
           </div>
 
+          {/* FORM */}
           <div className="space-y-4">
+
             <div>
-              <label className="text-xs text-slate-400 uppercase tracking-widest mb-1 block">System ID</label>
+              <label className="text-[10px] sm:text-xs text-slate-400 uppercase tracking-widest mb-1 block">
+                System ID
+              </label>
               <input
                 type="text"
                 placeholder="system1 / system2 / system3 / system4"
                 value={id}
-                onChange={(e) => { setId(e.target.value.toLowerCase()); setErr(""); }}
+                onChange={(e) => {
+                  setId(e.target.value.toLowerCase());
+                  setErr("");
+                }}
                 onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-                className="w-full p-3 rounded-xl bg-slate-800 text-white border border-slate-600 focus:border-amber-500 outline-none transition text-sm"
+                className="w-full p-2.5 sm:p-3 rounded-xl bg-slate-800 text-white border border-slate-600 focus:border-amber-500 outline-none transition text-sm sm:text-base focus:scale-[1.02]"
               />
             </div>
 
             <div>
-              <label className="text-xs text-slate-400 uppercase tracking-widest mb-1 block">Password</label>
+              <label className="text-[10px] sm:text-xs text-slate-400 uppercase tracking-widest mb-1 block">
+                Password
+              </label>
               <input
                 type="password"
                 placeholder="Enter password"
                 value={password}
-                onChange={(e) => { setPassword(e.target.value); setErr(""); }}
+                onChange={(e) => {
+                  setPassword(e.target.value);
+                  setErr("");
+                }}
                 onKeyDown={(e) => e.key === "Enter" && handleLogin()}
-                className="w-full p-3 rounded-xl bg-slate-800 text-white border border-slate-600 focus:border-amber-500 outline-none transition text-sm"
+                className="w-full p-2.5 sm:p-3 rounded-xl bg-slate-800 text-white border border-slate-600 focus:border-amber-500 outline-none transition text-sm sm:text-base focus:scale-[1.02]"
               />
             </div>
 
-            {err && <p className="text-red-400 text-sm text-center">{err}</p>}
+            {/* ERROR */}
+            {err && (
+              <p className="text-red-400 text-xs sm:text-sm text-center animate-shake">
+                {err}
+              </p>
+            )}
 
+            {/* BUTTON */}
             <button
               onClick={handleLogin}
-              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white py-3 rounded-xl font-bold transition text-lg shadow-lg shadow-amber-500/20"
+              className="w-full bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white py-2.5 sm:py-3 rounded-xl font-bold transition text-base sm:text-lg shadow-lg shadow-amber-500/20 active:scale-95"
             >
               Login →
             </button>
           </div>
 
-          <div className="mt-6 bg-slate-800 rounded-xl p-3 text-xs text-slate-500 space-y-1">
-            <p className="text-slate-400 font-semibold mb-1">Demo Credentials:</p>
-            <p>system1 : 1234 &nbsp;|&nbsp; system2 : 5678</p>
-            <p>system3 : 9012 &nbsp;|&nbsp; system4 : 3456</p>
+          {/* DEMO */}
+          <div className="mt-5 sm:mt-6 bg-slate-800 rounded-xl p-3 text-[10px] sm:text-xs text-slate-500 space-y-1">
+            <p className="text-slate-400 font-semibold mb-1">
+              Demo Credentials:
+            </p>
+            <p>system1 : 1234 | system2 : 5678</p>
+            <p>system3 : 9012 | system4 : 3456</p>
           </div>
 
-          <p className="text-center text-slate-600 text-xs mt-4">
+          {/* FOOTER */}
+          <p className="text-center text-slate-600 text-[10px] sm:text-xs mt-4">
             Press <kbd className="bg-slate-700 px-1 rounded">Ctrl+Shift+A</kbd> for Admin
           </p>
         </div>
       </div>
+
+      {/* ANIMATIONS */}
+      <style>{`
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(20px) scale(0.95); }
+          to { opacity: 1; transform: translateY(0) scale(1); }
+        }
+
+        .animate-fadeIn {
+          animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes shake {
+          0%,100% { transform: translateX(0); }
+          25% { transform: translateX(-5px); }
+          75% { transform: translateX(5px); }
+        }
+
+        .animate-shake {
+          animation: shake 0.3s ease;
+        }
+      `}</style>
     </div>
   );
 }

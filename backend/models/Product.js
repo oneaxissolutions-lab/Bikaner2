@@ -1,22 +1,13 @@
 import mongoose from "mongoose";
 
-const productSchema = new mongoose.Schema({
-  name: {
-    type: String,
-    required: true,
+const productSchema = new mongoose.Schema(
+  {
+    name: String,
+    price: Number,
+    system: String,
+    cat: String,
   },
-  price: {
-    type: Number,
-    required: true,
-  },
-  gst: {
-    type: Number,
-    default: 5,
-  },
-  image: {
-    type: String,
-    default: "",
-  },
-});
+  { timestamps: true }
+);
 
 export default mongoose.model("Product", productSchema);

@@ -1,37 +1,33 @@
-import express from "express";
-import Product from "../models/Product.js";
+import mongoose from "mongoose";
 
-const router = express.Router();
+const productSchema = new mongoose.Schema(
+  {
+    name: {
+      type: String,
+      required: true,
+    },
 
-/* GET ALL */
-router.get("/", async (req, res) => {
-  try {
-    const data = await Product.find();
-    res.json(data);
-  } catch {
-    res.status(500).json({ error: "Fetch failed" });
-  }
-});
+    price: {
+      type: Number,
+      required: true,
+    },
 
-/* ADD */
-router.post("/", async (req, res) => {
-  try {
-    const newProduct = new Product(req.body);
-    await newProduct.save();
-    res.json(newProduct);
-  } catch {
-    res.status(500).json({ error: "Add failed" });
-  }
-});
+    system: {
+      type: String,
+      required: true,
+    },
 
-/* DELETE */
-router.delete("/:id", async (req, res) => {
-  try {
-    await Product.findByIdAndDelete(req.params.id);
-    res.json({ success: true });
-  } catch {
-    res.status(500).json({ error: "Delete failed" });
-  }
-});
+    image: {
+      type: String, // ✅ IMPORTANT (image path store karega)
+      default: "",
+    },
 
-export default router;
+    cat: {
+      type: String,
+      default: "",
+    },
+  },
+  { timestamps: true }
+);
+
+export default mongoose.model("Product", productSchema);

@@ -9,24 +9,35 @@ function App() {
   const [showAdminLogin, setShowAdminLogin] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
 
+  //////////////////////////////////////
+  // SHORTCUT
+  //////////////////////////////////////
   useEffect(() => {
     let typed = "";
+
     const handleKey = (e) => {
       if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") {
         setShowAdminLogin(true);
       }
+
       typed += e.key.toLowerCase();
+
       if (typed.includes("admin")) {
         setShowAdminLogin(true);
         typed = "";
       }
+
       setTimeout(() => (typed = ""), 2000);
     };
+
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
   }, []);
 
-  if (isAdmin)
+  //////////////////////////////////////
+  // ADMIN PANEL (FULL PAGE)
+  //////////////////////////////////////
+  if (isAdmin) {
     return (
       <AdminPanel
         onExit={() => {
@@ -35,28 +46,36 @@ function App() {
         }}
       />
     );
+  }
+
+  //////////////////////////////////////
+  // ADMIN LOGIN (FULL PAGE FIX ✅)
+  //////////////////////////////////////
+  if (showAdminLogin) {
+    return (
+      <AdminLogin
+        onClose={() => setShowAdminLogin(false)}
+        onSuccess={() => {
+          setIsAdmin(true);
+          setShowAdminLogin(false);
+        }}
+      />
+    );
+  }
+
+  //////////////////////////////////////
+  // CASHIER FLOW
+  //////////////////////////////////////
+  if (!cashier) {
+    return <CashierLogin onLogin={setCashier} />;
+  }
 
   return (
-    <>
-      {showAdminLogin && (
-        <AdminLogin
-          onClose={() => setShowAdminLogin(false)}
-          onSuccess={() => {
-            setIsAdmin(true);
-            setShowAdminLogin(false);
-          }}
-        />
-      )}
-      {!cashier ? (
-        <CashierLogin onLogin={setCashier} />
-      ) : (
-        <Cashier
-          system={cashier.system}
-          cashier={cashier}
-          onLogout={() => setCashier(null)}
-        />
-      )}
-    </>
+    <Cashier
+      system={cashier.system}
+      cashier={cashier}
+      onLogout={() => setCashier(null)}
+    />
   );
 }
 
