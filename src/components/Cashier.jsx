@@ -149,7 +149,7 @@ const STYLES = `
 
 function Cashier() {
   const [active, setActive] = useState("dashboard");
-  const [system] = useState("system1");
+  const [system, setSystem] = useState(localStorage.getItem("system") || "system1");
 
   // inject styles once
   useEffect(() => {
@@ -171,7 +171,7 @@ function Cashier() {
     <div className="flex h-screen overflow-hidden bg-gray-50">
       <CashierSidebar active={active} setActive={setActive} menu={menu} />
       <div className="flex-1 overflow-auto">
-        {active === "dashboard" && <CashierDashboard />}
+        {active === "dashboard" && <CashierDashboard system={system} />}
         {active === "billing"   && <Billing key="billing" system={system} />}
         {active === "orders"    && <Orders  key="orders"  system={system} />}
         {active === "reports" && <Reports system={system} />}

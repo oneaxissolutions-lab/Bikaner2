@@ -122,7 +122,7 @@ function useCountUp(target, duration = 800) {
   return val;
 }
 
-export default function CashierDashboard() {
+export default function CashierDashboard({ system }) {
   const [orders, setOrders]   = useState([]);
   const [loaded, setLoaded]   = useState(false);
 
@@ -135,7 +135,7 @@ export default function CashierDashboard() {
   }, []);
 
   useEffect(() => {
-    fetch(`${API}/orders`)
+   fetch(`${API}/orders?system=${system}`)
       .then((r) => r.json())
       .then((data) => {
         const formatted = (data || []).map((o) => ({
