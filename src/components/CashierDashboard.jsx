@@ -10,7 +10,10 @@ import { Bar } from "react-chartjs-2";
 
 ChartJS.register(CategoryScale, LinearScale, BarElement, Tooltip);
 
-const API = "http://localhost:5000";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 const inr = (n) => "₹" + Number(n || 0).toLocaleString("en-IN");
 const toDay = (iso) =>

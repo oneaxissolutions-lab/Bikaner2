@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 
 // 🔥 LIVE API
-const API = "https://bikaner2.onrender.com";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 function Reports() {
   const [reports, setReports] = useState([]);

@@ -2,7 +2,10 @@ import React, { useEffect, useState, useRef } from "react";
 import Sidebar from "./Sidebar";
 import Dashboard from "./Dashboard";
 
-const API = "http://localhost:5000";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 function AdminPanel() {
   const [active, setActive] = useState("dashboard");

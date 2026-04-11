@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from "react";
 
-const API = "http://localhost:5000";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 function Products({ system }) {
   const [products, setProducts] = useState([]);

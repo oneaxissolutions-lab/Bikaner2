@@ -12,7 +12,10 @@ import {
   Legend,
 } from "recharts";
 
-const API = "http://localhost:5000";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 const COLORS = ["#6366f1", "#22c55e", "#f59e0b", "#ef4444", "#0ea5e9"];
 

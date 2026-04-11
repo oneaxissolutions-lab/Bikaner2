@@ -4,7 +4,10 @@ import CashierDashboard from "./CashierDashboard";
 import { LayoutDashboard, Package, ClipboardList } from "lucide-react";
 import { Html5QrcodeScanner } from "html5-qrcode";
 
-const API = "http://localhost:5000";
+const API =
+  window.location.hostname === "localhost"
+    ? "http://localhost:5000"
+    : "https://bikaner2.onrender.com";
 
 /* ─── Global animation styles injected once ─── */
 const STYLES = `
