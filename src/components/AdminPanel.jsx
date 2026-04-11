@@ -48,10 +48,22 @@ function AdminPanel() {
     let data = await res.json();
 
     // 🔥 FIX: agar empty aaye toh all products load karo
-    if (!data || data.length === 0) {
-      const res2 = await fetch(`${API}/api/products`);
-      data = await res2.json();
-    }
+  const fetchProducts = async () => {
+  try {
+    const url =
+      system === "all"
+        ? `${API}/api/products`
+        : `${API}/api/products?system=${system}`;
+
+    const res = await fetch(url);
+    const data = await res.json();
+
+    setProducts(data || []);
+  } catch (err) {
+    console.log(err);
+    setProducts([]);
+  }
+};
 
     setProducts(data || []);
   } catch (err) {
