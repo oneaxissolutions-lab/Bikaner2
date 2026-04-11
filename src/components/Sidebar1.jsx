@@ -1,34 +1,37 @@
 import { LogOut, Menu, X } from "lucide-react";
 import { useState } from "react";
+import logo from "../assets/logo.png";
 
 function Sidebar1({ active, setActive, menu, onLogout }) {
 
   const [isOpen, setIsOpen] = useState(false);
 
+  // ✅ ONLY CHANGE: Reports add kiya
   const defaultMenu = [
     { name: "dashboard", label: "Dashboard" },
     { name: "billing", label: "Billing" },
     { name: "orders", label: "Orders" },
+    { name: "reports", label: "Reports" }, // ✅ ADD THIS
   ];
 
   const finalMenu = Array.isArray(menu) ? menu : defaultMenu;
 
   const handleNav = (name) => {
     setActive(name);
-    setIsOpen(false); // mobile pe click karne ke baad band ho jaye
+    setIsOpen(false);
   };
 
   return (
     <>
-      {/* ✅ MOBILE TOP BAR */}
+      {/* MOBILE TOP BAR */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-50 bg-[#1e293b] text-white flex items-center justify-between px-4 py-3 shadow">
-        <span className="text-lg font-bold">Bikaner</span>
+        <img src={logo} alt="Bikaner Logo" className="w-7" />
         <button onClick={() => setIsOpen(!isOpen)}>
           {isOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
 
-      {/* ✅ MOBILE OVERLAY */}
+      {/* MOBILE OVERLAY */}
       {isOpen && (
         <div
           className="md:hidden fixed inset-0 bg-black bg-opacity-40 z-40"
@@ -36,7 +39,7 @@ function Sidebar1({ active, setActive, menu, onLogout }) {
         />
       )}
 
-      {/* ✅ SIDEBAR */}
+      {/* SIDEBAR */}
       <div
         className={`
           fixed top-0 left-0 h-screen z-50 bg-[#1e293b] text-white flex flex-col p-2 overflow-hidden
@@ -48,8 +51,8 @@ function Sidebar1({ active, setActive, menu, onLogout }) {
       >
 
         {/* LOGO */}
-        <div className="text-xl font-bold mb-6 px-2 pt-2 md:pt-0">
-          Bikaner
+        <div className=" w-20 h-14 ml-6 font-bold mb-6 px-2 pt-2 md:pt-0">
+          <img src={logo} alt="Bikaner Logo" className="w-32" />
         </div>
 
         {/* MENU */}

@@ -1,8 +1,9 @@
 import { useEffect, useState, useRef } from "react";
 import CashierSidebar from "./Sidebar1";
 import CashierDashboard from "./CashierDashboard";
-import { LayoutDashboard, Package, ClipboardList } from "lucide-react";
+import logo from "../assets/logo.png";
 import { Html5QrcodeScanner } from "html5-qrcode";
+import { LayoutDashboard, Package, ClipboardList, BarChart } from "lucide-react";
 
 const API =
   window.location.hostname === "localhost"
@@ -159,11 +160,12 @@ function Cashier() {
     document.head.appendChild(tag);
   }, []);
 
-  const menu = [
-    { name: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} /> },
-    { name: "billing",   label: "Billing",   icon: <Package size={18} /> },
-    { name: "orders",    label: "Orders",    icon: <ClipboardList size={18} /> },
-  ];
+ const menu = [
+  { name: "dashboard", label: "Dashboard", icon: <LayoutDashboard size={18} /> },
+  { name: "billing",   label: "Billing",   icon: <Package size={18} /> },
+  { name: "orders",    label: "Orders",    icon: <ClipboardList size={18} /> },
+  { name: "reports",   label: "Reports",   icon: <BarChart size={18} /> }, // ✅ ADD THIS
+];
 
   return (
     <div className="flex h-screen overflow-hidden bg-gray-50">
@@ -172,6 +174,7 @@ function Cashier() {
         {active === "dashboard" && <CashierDashboard />}
         {active === "billing"   && <Billing key="billing" system={system} />}
         {active === "orders"    && <Orders  key="orders"  system={system} />}
+        {active === "reports" && <Reports system={system} />}
       </div>
     </div>
   );
@@ -264,24 +267,90 @@ function Billing({ system }) {
   const total  = cart.reduce((s, i) => s + (i.priceValue || parseFloat(i.price) || 0) * i.qty, 0);
   const billNo = Math.floor(Math.random() * 100000);
 
-  const printBill = async () => {
-    if (!cart.length) return alert("Cart is empty ❌");
-    await fetch(`${API}/orders`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        items: cart.map((i) => ({ ...i, priceValue: i.priceValue || parseFloat(i.price) })),
-        system,
-      }),
-    });
-    const content = document.getElementById("invoice").innerHTML;
-    const win = window.open("", "", "width=400,height=600");
-    win.document.write(`<body>${content}</body>`);
-    win.document.close();
-    win.print();
-    clearCart();
-    setShowCart(false);
-  };
+ const printBill = async () => {
+  if (!cart.length) return alert("Cart is empty ❌");
+
+  // save order
+  await fetch(`${API}/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      items: cart.map((i) => ({
+        ...i,
+        priceValue: i.priceValue || parseFloat(i.price)
+      })),
+      system,
+    }),
+  });
+
+  const billNo = Math.floor(Math.random() * 100000);
+
+  const content = `
+    <div style="font-family: Arial; padding: 20px;">
+      
+      <!-- LOGO -->
+      <div style="text-align:center; margin-bottom:10px;">
+        <img src="${logo}" width="70" />
+      </div>
+
+      <h2 style="text-align:center; margin:0;">Bikaner Sweet Shop</h2>
+      <p style="text-align:center; font-size:12px; margin:4px 0;">
+        ${new Date().toLocaleString()} | ${system}
+      </p>
+
+      <hr/>
+
+      <table style="width:100%; border-collapse:collapse; font-size:13px;">
+        <thead>
+          <tr>
+            <th style="border:1px solid #ccc; padding:6px;">#</th>
+            <th style="border:1px solid #ccc; padding:6px;">Item</th>
+            <th style="border:1px solid #ccc; padding:6px;">Qty</th>
+            <th style="border:1px solid #ccc; padding:6px;">Price</th>
+            <th style="border:1px solid #ccc; padding:6px;">Total</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${cart.map((i, idx) => `
+            <tr>
+              <td style="border:1px solid #ccc; padding:6px;">${idx + 1}</td>
+              <td style="border:1px solid #ccc; padding:6px;">${i.name}</td>
+              <td style="border:1px solid #ccc; padding:6px;">${i.qty}</td>
+              <td style="border:1px solid #ccc; padding:6px;">${i.price}</td>
+              <td style="border:1px solid #ccc; padding:6px;">
+                ₹${i.qty * (i.priceValue || parseFloat(i.price))}
+              </td>
+            </tr>
+          `).join("")}
+        </tbody>
+      </table>
+
+      <h3 style="text-align:right; margin-top:10px;">
+        Grand Total: ₹${cart.reduce(
+          (s, i) => s + (i.priceValue || parseFloat(i.price)) * i.qty,
+          0
+        )}
+      </h3>
+
+      <p style="text-align:center; font-size:12px; margin-top:20px;">
+        Thank you! Visit again 🙏
+      </p>
+
+    </div>
+  `;
+
+  const win = window.open("", "", "width=400,height=600");
+  win.document.write(content);
+  win.document.close();
+  win.print();
+
+  clearCart();
+  setShowCart(false);
+};
+ 
+
+   
 
   return (
     <div className="flex flex-col lg:flex-row h-full">
@@ -512,7 +581,111 @@ function Orders({ system }) {
               <span>₹{o.total}</span>
             </div>
           </div>
+          
         ))}
+      </div>
+    </div>
+  );
+}function Reports({ system }) {
+  const [orders, setOrders] = useState([]);
+  const [month, setMonth] = useState("");
+  const [year, setYear] = useState("");
+
+  useEffect(() => {
+    const load = async () => {
+      const res = await fetch(`${API}/orders?system=${system}`);
+      const data = await res.json();
+      setOrders(data || []);
+    };
+    load();
+  }, [system]);
+
+  const filtered = orders.filter((o) => {
+    const d = new Date(o.date);
+
+    if (month && d.getMonth() + 1 !== Number(month)) return false;
+    if (year && d.getFullYear() !== Number(year)) return false;
+
+    return true;
+  });
+
+  const totalSales = filtered.reduce((s, o) => s + (o.total || 0), 0);
+
+  return (
+    <div className="p-5 mt-16 lg:mt-0">
+
+      <h1 className="text-xl font-bold mb-5 text-gray-800">
+        Reports
+      </h1>
+
+      {/* FILTERS */}
+      <div className="flex gap-3 mb-5 flex-wrap">
+
+        <select
+          onChange={(e) => setMonth(e.target.value)}
+          className="border p-2 rounded"
+        >
+          <option value="">Month</option>
+          {[...Array(12)].map((_, i) => (
+            <option key={i} value={i + 1}>
+              {i + 1}
+            </option>
+          ))}
+        </select>
+
+        <select
+          onChange={(e) => setYear(e.target.value)}
+          className="border p-2 rounded"
+        >
+          <option value="">Year</option>
+          {[2023, 2024, 2025, 2026].map((y) => (
+            <option key={y}>{y}</option>
+          ))}
+        </select>
+      </div>
+
+      {/* SUMMARY CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-5">
+
+        <div className="bg-white p-4 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Total Orders</h3>
+          <p className="text-2xl font-bold">{filtered.length}</p>
+        </div>
+
+        <div className="bg-white p-4 rounded-xl shadow">
+          <h3 className="text-gray-500 text-sm">Total Sales</h3>
+          <p className="text-2xl font-bold">₹{totalSales}</p>
+        </div>
+
+      </div>
+
+      {/* ORDER CARDS */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+
+        {filtered.map((o) => (
+          <div key={o._id} className="bg-white p-4 rounded-xl shadow">
+
+            <p className="text-xs text-gray-400 mb-2">
+              {new Date(o.date).toLocaleString()}
+            </p>
+
+            <hr className="mb-2" />
+
+            {o.items?.map((item, i) => (
+              <div key={i} className="flex justify-between text-sm">
+                <span>{item.name}</span>
+                <span>x{item.qty}</span>
+              </div>
+            ))}
+
+            <div className="mt-3 flex justify-between font-bold border-t pt-2">
+              <span>Total</span>
+              <span>₹{o.total}</span>
+            </div>
+
+          </div>
+        ))}
+
       </div>
     </div>
   );

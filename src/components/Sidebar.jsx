@@ -10,6 +10,7 @@ import {
   LogOut,
   Menu,
 } from "lucide-react";
+import logo from "../assets/logo.png";
 
 function Sidebar({ active, setActive }) {
   const [open, setOpen] = useState(false);
@@ -23,12 +24,18 @@ function Sidebar({ active, setActive }) {
     { name: "staff", label: "Staff", icon: <Users size={18} /> },
     { name: "settings", label: "Settings", icon: <Settings size={18} /> },
   ];
+  const handleLogout = () => {
+  localStorage.removeItem("token"); // agar login use kar rahe ho
+  localStorage.removeItem("user");
+
+  window.location.href = "/"; // login page ya home pe redirect
+};
 
   return (
     <>
       {/* MOBILE HEADER */}
       <div className="md:hidden fixed top-0 left-0 right-0 z-40 flex items-center justify-between bg-[#1e293b] text-white px-4 py-3">
-        <h1 className="font-bold">🍬 Bikaner</h1>
+        <img src={logo} alt="Bikaner Logo" className="w-7" />
         <button onClick={() => setOpen(!open)}>
           <Menu size={22} />
         </button>
@@ -43,8 +50,8 @@ function Sidebar({ active, setActive }) {
         transition-all duration-300 ${open ? "w-56" : "w-0 md:w-52"} 
         overflow-hidden flex flex-col p-2`}
       >
-        <div className="text-xl font-bold mb-6 px-2 hidden md:block">
-          🍬 Bikaner
+        <div className=" w-20 h-14 ml-6 mb-6 px-2 hidden md:block">
+          <img src={logo} alt="Bikaner Logo" className="w-32" />
         </div>
 
         <div className="flex flex-col gap-2">
@@ -77,7 +84,10 @@ function Sidebar({ active, setActive }) {
         </div>
 
         <div className="mt-auto">
-          <button className="flex items-center gap-3 px-3 py-2 text-sm w-full text-red-400 hover:bg-gray-700 rounded-lg">
+          <button
+  onClick={handleLogout}
+  className="flex items-center gap-3 px-3 py-2 text-sm w-full text-red-400 hover:bg-gray-700 rounded-lg"
+>
             <LogOut size={18} />
             Logout
           </button>
