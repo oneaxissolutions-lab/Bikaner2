@@ -1,5 +1,5 @@
 import { useState } from "react";
-
+import logo from "../assets/logo.png";
 export default function CashierLogin({ onLogin }) {
   const [id, setId] = useState("");
   const [password, setPassword] = useState("");
@@ -34,9 +34,11 @@ export default function CashierLogin({ onLogin }) {
 
           {/* HEADER */}
           <div className="text-center mb-6 sm:mb-8">
-            <div className="text-4xl sm:text-5xl mb-2 sm:mb-3">🍬</div>
+            <div className="text-4xl sm:text-5xl mb-2 sm:mb-3">
+              <img src={logo} alt="Bikaner Sweets" className="mx-auto w-16 h-16" />
+            </div>
             <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
-              Sweet POS
+              Bikaner Sweets
             </h1>
             <p className="text-slate-400 text-xs sm:text-sm mt-1">
               Cashier Login
